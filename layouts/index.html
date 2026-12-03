@@ -1,0 +1,175 @@
+{{- define "main" }}
+{{- /*
+  主页 · 参照 anthropic.com 的版式：
+  大字首屏 → 最新文章（杂志式三栏）→ 全部文章（可筛选的索引表）
+  深色收尾区在全站页脚 partials/footer.html 里。
+  首屏文案读取 config.toml 的 [params.homeInfoParams]；
+  封面是 partials/site/cover.html 按标题生成的抽象线稿。
+*/ -}}
+
+{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}
+{{- $total := len $pages }}
+
+<div class="ah-home">
+
+  {{- /* ============ 1. 首屏：粗体无衬线开头 + 衬线正文，一整段大字 ============ */}}
+  <section class="ah-hero">
+    {{- with site.Params.homeInfoParams }}
+    <h1 class="ah-hero-text">
+      <span class="ah-hero-lead">{{ .Title | default site.Title }}</span>
+      {{- /* 中文句号自带留白，两段之间不再加空格；英文词组之间换成不断行空格，避免 "Sumi / Yune" 被拆开 */ -}}
+      {{- with .Content -}}
+      <span class="ah-hero-body">{{ . | markdownify | replaceRE `([A-Za-z0-9]) ([A-Za-z0-9])` "${1}&nbsp;${2}" | safeHTML }}</span>
+      {{- end }}
+    </h1>
+    {{- else }}
+    <h1 class="ah-hero-text"><span class="ah-hero-lead">{{ site.Title }}</span></h1>
+    {{- end }}
+  </section>
+
+  {{- if gt $total 0 }}
+  {{- $feat := index $pages 0 }}
+  {{- $left := first 2 (after 1 $pages) }}
+  {{- $right := first 3 (after 3 $pages) }}
+
+  {{- /* ============ 2. 最新文章：左两篇带封面 · 中间主推 · 右三篇纯文字 ============ */}}
+  <section class="ah-latest" aria-labelledby="ah-latest-label">
+    <div class="ah-label-row">
+      <h2 class="ah-label" id="ah-latest-label">最新文章</h2>
+      <span class="ah-label-aside">最近更新 {{ $feat.Date.Format "2006年1月2日" }}</span>
+    </div>
+
+    <div class="ah-mag">
+      {{- with $feat }}
+      {{- $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+      <article class="ah-mag-feat">
+        <a class="ah-art-frame ah-art-frame--feat" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+          {{- partial "site/cover.html" (dict "seed" .Title "cat" $cat "class" "ah-art--lg" "animate" true) }}
+        </a>
+        {{- partial "site/meta.html" (dict "page" . "cat" $cat) }}
+        <h3 class="ah-feat-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        <p class="ah-feat-summary">{{ partial "site/summary.html" (dict "page" . "len" 150) }}</p>
+        <a class="ah-btn" href="{{ .RelPermalink }}">阅读全文<span class="ah-arrow" aria-hidden="true">→</span></a>
+      </article>
+      {{- end }}
+
+      {{- with $left }}
+      <div class="ah-mag-side ah-mag-left">
+        {{- range . }}
+        {{- $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+        <article class="ah-item">
+          <a class="ah-art-frame ah-art-frame--item" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+            {{- partial "site/cover.html" (dict "seed" .Title "cat" $cat "class" "ah-art--sm") }}
+          </a>
+          {{- partial "site/meta.html" (dict "page" . "cat" $cat) }}
+          <h3 class="ah-item-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          <p class="ah-item-summary">{{ partial "site/summary.html" (dict "page" . "len" 90) }}</p>
+        </article>
+        {{- end }}
+      </div>
+      {{- end }}
+
+      {{- with $right }}
+      <div class="ah-mag-side ah-mag-right">
+        {{- range . }}
+        {{- $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+        <article class="ah-item">
+          {{- partial "site/meta.html" (dict "page" . "cat" $cat) }}
+          <h3 class="ah-item-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          <p class="ah-item-summary">{{ partial "site/summary.html" (dict "page" . "len" 90) }}</p>
+        </article>
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+  </section>
+
+  {{- /* ============ 3. 全部文章：分类筛选 + 即时搜索（无 JS 时退化为普通链接与完整列表）============ */}}
+  <section class="ah-index" data-ah-index aria-labelledby="ah-index-title">
+    <div class="ah-index-head">
+      <h2 class="ah-index-title" id="ah-index-title">全部文章</h2>
+      {{- with site.Taxonomies.categories }}
+      <nav class="ah-filter" aria-label="按分类筛选">
+        <a class="ah-filter-btn" href="{{ "posts/" | relURL }}" data-ah-filter="" aria-pressed="true">全部</a>
+        {{- range .ByCount }}
+        <a class="ah-filter-btn" href="{{ .Page.RelPermalink }}" data-ah-filter="{{ .Page.Title | lower }}" aria-pressed="false">{{ .Page.Title }}</a>
+        {{- end }}
+      </nav>
+      {{- end }}
+    </div>
+
+    <div class="ah-index-bar">
+      <span class="ah-count"><span data-ah-count>{{ $total }}</span> 篇文章</span>
+      <label class="ah-search" hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="ah-visually-hidden">搜索文章</span>
+        <input type="search" placeholder="搜索标题、摘要或标签…" autocomplete="off" data-ah-search>
+      </label>
+    </div>
+
+    <div class="ah-table" role="list">
+      <div class="ah-tr ah-thead" aria-hidden="true">
+        <span>标题</span><span>摘要</span><span>分类</span><span>日期</span>
+      </div>
+      {{- range first 30 $pages }}
+      {{- $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+      {{- $summary := partial "site/summary.html" (dict "page" . "len" 80) }}
+      {{- $tags := "" }}{{ with .Params.tags }}{{ $tags = delimit . " " }}{{ end }}
+      <a class="ah-tr" role="listitem" href="{{ .RelPermalink }}" data-ah-row data-cat="{{ $cat | lower }}" data-text="{{ lower (printf "%s %s %s %s" .Title $summary $cat $tags) }}">
+        <span class="ah-td-title">{{ .Title }}{{ if .Draft }}<em class="ah-draft">草稿</em>{{ end }}</span>
+        <span class="ah-td-desc">{{ $summary }}</span>
+        <span class="ah-td-cat">{{ $cat }}</span>
+        <time class="ah-td-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      </a>
+      {{- end }}
+    </div>
+    <p class="ah-empty" data-ah-empty hidden>没有找到匹配的文章，换个关键词试试？</p>
+
+    <div class="ah-index-more">
+      <a class="ah-pill" href="{{ "archives/" | relURL }}">按时间浏览归档<span class="ah-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  {{- end }}
+
+</div>
+
+<script>
+(() => {
+  const root = document.querySelector('[data-ah-index]');
+  if (!root) return;
+  const rows = [...root.querySelectorAll('[data-ah-row]')];
+  const pills = [...root.querySelectorAll('[data-ah-filter]')];
+  const input = root.querySelector('[data-ah-search]');
+  const count = root.querySelector('[data-ah-count]');
+  const empty = root.querySelector('[data-ah-empty]');
+  let cat = '';
+
+  const apply = () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    for (const row of rows) {
+      const show = (!cat || row.dataset.cat === cat) && (!q || row.dataset.text.includes(q));
+      row.hidden = !show;
+      if (show) n++;
+    }
+    count.textContent = n;
+    empty.hidden = n > 0;
+  };
+
+  for (const pill of pills) {
+    pill.setAttribute('role', 'button');
+    pill.addEventListener('click', (e) => {
+      e.preventDefault();
+      cat = pill.dataset.ahFilter;
+      for (const p of pills) p.setAttribute('aria-pressed', String(p === pill));
+      apply();
+    });
+  }
+
+  input.closest('label').hidden = false;
+  input.addEventListener('input', apply);
+})();
+</script>
+
+{{- end }}

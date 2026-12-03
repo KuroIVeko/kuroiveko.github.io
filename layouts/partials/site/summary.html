@@ -1,0 +1,6 @@
+{{- /* 主页摘要：优先用 front matter 里的 summary，否则截取正文自动摘要。用 return 返回纯文本，交给调用处转义 */ -}}
+{{- $text := "" -}}
+{{- with .page -}}
+  {{- $text = .Params.summary | default .Summary | plainify | replaceRE `\s+` " " | strings.TrimSpace | truncate ($.len | default 120) | htmlUnescape -}}
+{{- end -}}
+{{- return $text -}}

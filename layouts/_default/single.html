@@ -1,0 +1,106 @@
+{{- define "main" }}
+{{- /*
+  覆盖主题的文章页：重写标题区与文章末尾，正文 / 目录 / 评论沿用主题。
+  标题区：面包屑 → 大标题 → 导语 → 信息条（发布 / 分类 / 阅读 / 标签）→ 生成式封面
+  front matter 可用 hideCoverArt: true 关掉这篇的生成式封面（写在 config 的 params 里则全站关闭）。
+*/ -}}
+{{- $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+{{- $lead := .Description | default .Params.summary }}
+{{- $tags := .GetTerms (.Language.Params.Taxonomies.tag | default "tags") }}
+
+<article class="post-single">
+  <header class="post-header ah-post-header">
+    {{- partial "breadcrumbs.html" . }}
+    <h1 class="post-title ah-post-title">
+      {{- .Title }}
+      {{- if .Draft }}<em class="ah-draft">草稿</em>{{ end }}
+    </h1>
+    {{- with $lead }}
+    <p class="ah-post-lead">{{ . | plainify }}</p>
+    {{- end }}
+
+    {{- if not (.Param "hideMeta") }}
+    <dl class="ah-facts">
+      {{- if not .Date.IsZero }}
+      <div class="ah-fact">
+        <dt>发布</dt>
+        <dd><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time></dd>
+      </div>
+      {{- end }}
+      {{- with $cat }}
+      <div class="ah-fact">
+        <dt>分类</dt>
+        <dd>
+          {{- range first 1 ($.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ else }}{{ $cat }}{{ end -}}
+        </dd>
+      </div>
+      {{- end }}
+      {{- if or (.Param "ShowReadingTime") (.Param "ShowWordCount") }}
+      <div class="ah-fact">
+        <dt>阅读</dt>
+        <dd>
+          {{- if .Param "ShowReadingTime" }}{{ i18n "read_time" .ReadingTime | default (printf "%d 分钟" .ReadingTime) }}{{ end }}
+          {{- if and (.Param "ShowReadingTime") (.Param "ShowWordCount") }} · {{ end }}
+          {{- if .Param "ShowWordCount" }}{{ i18n "words" .WordCount | default (printf "%d 字" .WordCount) }}{{ end -}}
+        </dd>
+      </div>
+      {{- end }}
+      {{- with $tags }}
+      <div class="ah-fact ah-fact--tags">
+        <dt>标签</dt>
+        <dd>
+          {{- range $i, $t := . }}{{ if $i }}<span class="ah-fact-sep" aria-hidden="true"> · </span>{{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end -}}
+        </dd>
+      </div>
+      {{- end }}
+    </dl>
+    {{- if or .IsTranslated (.Param "editPost.URL") (.Param "canonicalURL") }}
+    <div class="post-meta">
+      {{- partial "translation_list.html" . -}}
+      {{- partial "edit_post.html" . -}}
+      {{- partial "post_canonical.html" . -}}
+    </div>
+    {{- end }}
+    {{- end }}
+  </header>
+
+  {{- /* 有真实封面图时沿用主题逻辑（受 cover.hidden 控制）；否则显示与主页一致的生成式封面 */}}
+  {{- if .Param "cover.image" }}
+  {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
+  {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+  {{- else if not (.Param "hideCoverArt") }}
+  <figure class="ah-post-cover" aria-hidden="true">
+    {{- partial "site/cover.html" (dict "seed" .Title "cat" $cat "class" "ah-art--lg" "animate" true) }}
+  </figure>
+  {{- end }}
+
+  {{- if (.Param "ShowToc") }}
+  {{- partial "toc.html" . }}
+  {{- end }}
+
+  {{- if .Content }}
+  <div class="post-content">
+    {{- if not (.Param "disableAnchoredHeadings") }}
+    {{- partial "anchored_headings.html" .Content -}}
+    {{- else }}{{ .Content }}{{ end }}
+  </div>
+  {{- end }}
+
+  <footer class="post-footer ah-post-footer">
+    {{- if (.Param "ShowPostNavLinks") }}
+    {{- partial "post_nav_links.html" . }}
+    {{- end }}
+    {{- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}
+    <div class="ah-share">
+      <span class="ah-share-label">分享</span>
+      {{- partial "share_icons.html" . -}}
+    </div>
+    {{- end }}
+  </footer>
+
+  {{- if (.Param "comments") }}
+  {{- partial "comments.html" . }}
+  {{- end }}
+</article>
+
+{{- end }}{{/* end main */}}

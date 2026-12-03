@@ -1,0 +1,96 @@
+{{- /*
+  site/cover.html：生成式抽象线稿封面，不依赖图片，颜色跟随明暗主题。
+
+  参数 (dict)：
+    seed     决定构图细节的字符串，一般传文章标题。同一个 seed 永远生成同一幅图
+    cat      分类名，决定图案母题：
+               生活 = 山与落日 · 技术笔记 = 轨道 · 折腾 / 折腾记录 = 声波 · 分享 = 星图
+             其他分类按 seed 自动挑一个
+    class    附加到 <svg> 上的 class（ah-art--lg / ah-art--sm 控制线宽）
+    animate  true 时播放一次线条描绘动画
+
+  画布固定 1200×800，用 preserveAspectRatio="slice" 适配不同比例的容器，
+  所以关键图形尽量放在 x∈[160,1040]、y∈[60,740] 的安全区内。
+*/ -}}
+{{- $s := hash.FNV32a (.seed | default "yune") -}}
+{{- $motifs := dict "生活" "hill" "技术笔记" "orbit" "折腾" "wave" "折腾记录" "wave" "分享" "net" -}}
+{{- $motif := index $motifs (.cat | default "") | default (index (slice "hill" "orbit" "wave" "net") (mod $s 4)) -}}
+{{- $tone := index (slice "oat" "cactus" "heather" "manilla" "coral") (mod (div $s 7) 5) -}}
+{{- $draw := cond (.animate | default false) " ah-draw" "" -}}
+{{- $pop := cond (.animate | default false) " ah-pop" "" -}}
+<svg class="ah-art ah-art--{{ $motif }} ah-tone--{{ $tone }} {{ .class }}" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="ah-art-bg" width="1200" height="800"/>
+
+  {{- if eq $motif "hill" }}
+  {{- /* 山与落日：一条穹顶曲线向下平移复制成条纹山体，太阳半掩在山坡后 */ -}}
+  {{- $cx := add 430 (mod $s 340) -}}
+  {{- $side := cond (eq (mod (div $s 3) 2) 0) -1 1 -}}
+  {{- $dome := printf "M-60 560C%d 560 %d 290 %d 290S%d 560 1260 560" (sub $cx 430) (sub $cx 250) $cx (add $cx 430) -}}
+  <circle class="ah-art-accent{{ $pop }}" cx="{{ add $cx (mul $side 240) }}" cy="370" r="96"/>
+  <path class="ah-art-bg" d="{{ $dome }}L1260 900L-60 900Z"/>
+  {{- range $k := seq 0 13 }}
+  <path class="ah-ln{{ $draw }}" style="--i:{{ $k }}" pathLength="1" transform="translate(0 {{ mul $k 26 }})" d="{{ $dome }}"/>
+  {{- end }}
+  <circle class="ah-art-ink{{ $pop }}" cx="{{ add 180 (mod (div $s 11) 260) }}" cy="{{ add 120 (mod (div $s 13) 90) }}" r="7"/>
+  <circle class="ah-art-ink{{ $pop }}" cx="{{ sub 1020 (mod (div $s 17) 240) }}" cy="{{ add 150 (mod (div $s 19) 80) }}" r="5"/>
+
+  {{- else if eq $motif "orbit" }}
+  {{- /* 轨道：同心圆 + 一颗陶土色的行星 */ -}}
+  {{- $ox := add 470 (mod $s 260) -}}
+  {{- $oy := add 330 (mod (div $s 7) 140) -}}
+  {{- range $k := seq 1 11 }}
+  {{- if eq (mod $k 3) 0 }}
+  <circle class="ah-ln ah-ln--dash" pathLength="1" cx="{{ $ox }}" cy="{{ $oy }}" r="{{ mul $k 62 }}"/>
+  {{- else }}
+  <circle class="ah-ln{{ $draw }}" style="--i:{{ $k }}" pathLength="1" cx="{{ $ox }}" cy="{{ $oy }}" r="{{ mul $k 62 }}" transform="rotate(-90 {{ $ox }} {{ $oy }})"/>
+  {{- end }}
+  {{- end }}
+  <circle class="ah-art-ink{{ $pop }}" cx="{{ $ox }}" cy="{{ $oy }}" r="30"/>
+  {{- $r := mul (add 3 (mod (div $s 5) 3)) 62 -}}
+  {{- $deg := add 200 (mod (div $s 17) 120) -}}
+  {{- $rad := mul (float $deg) (div math.Pi 180.0) -}}
+  {{- $px := add (float $ox) (mul (float $r) (math.Cos $rad)) -}}
+  {{- $py := add (float $oy) (mul (float $r) (math.Sin $rad)) -}}
+  <circle class="ah-ln{{ $pop }}" cx="{{ printf "%.1f" $px }}" cy="{{ printf "%.1f" $py }}" r="40"/>
+  <circle class="ah-art-accent{{ $pop }}" cx="{{ printf "%.1f" $px }}" cy="{{ printf "%.1f" $py }}" r="22"/>
+
+  {{- else if eq $motif "wave" }}
+  {{- /* 声波：正弦包络下的一排竖线，其中一根是陶土色 */ -}}
+  {{- $f := add 0.2 (mul (float (mod $s 9)) 0.035) -}}
+  {{- $ph := div (float (mod (div $s 3) 628)) 100.0 -}}
+  {{- $hot := add 14 (mod (div $s 5) 30) -}}
+  {{- range $i := seq 0 55 }}
+  {{- $env := math.Sin (div (mul (float $i) math.Pi) 55.0) -}}
+  {{- $amp := add (mul 0.7 (math.Abs (math.Sin (add (mul $f (float $i)) $ph)))) (mul 0.3 (math.Abs (math.Sin (mul 0.53 (float $i))))) -}}
+  {{- $h := add 24.0 (mul 440.0 (mul $env $amp)) -}}
+  {{- $x := add 140.0 (mul (float $i) 16.7) -}}
+  <path class="{{ if eq $i $hot }}ah-ln-accent{{ else }}ah-ln{{ end }} ah-ln--bar{{ $draw }}" style="--i:{{ div $i 2 }}" d="M{{ printf "%.1f" $x }} {{ printf "%.1f" (sub 400.0 (div $h 2.0)) }}V{{ printf "%.1f" (add 400.0 (div $h 2.0)) }}"/>
+  {{- end }}
+
+  {{- else }}
+  {{- /* 星图：点阵底纹上，一条折线串起几颗星，其中一颗是陶土色 */ -}}
+  {{- range $row := seq 0 8 }}
+  {{- range $col := seq 0 14 }}
+  <circle class="ah-art-dot" cx="{{ add 40 (mul $col 80) }}" cy="{{ add 80 (mul $row 80) }}" r="4"/>
+  {{- end }}
+  {{- end }}
+  {{- $divs := slice 1 3 9 27 81 243 729 2187 -}}
+  {{- $c := 1 -}}
+  {{- $rw := add 2 (mod $s 5) -}}
+  {{- $pts := slice (printf "%d,%d" (add 40 (mul $c 80)) (add 80 (mul $rw 80))) -}}
+  {{- range $k := seq 0 7 }}
+  {{- $v := mod (div $s (index $divs $k)) 5 -}}
+  {{- $c = add $c (add 1 (mod $v 2)) -}}
+  {{- $rw = add $rw (sub $v 2) -}}
+  {{- if lt $rw 1 }}{{ $rw = add 1 (mod $v 2) }}{{ end -}}
+  {{- if gt $rw 7 }}{{ $rw = sub 7 (mod $v 2) }}{{ end -}}
+  {{- $pts = $pts | append (printf "%d,%d" (add 40 (mul $c 80)) (add 80 (mul $rw 80))) -}}
+  {{- end }}
+  <polyline class="ah-ln{{ $draw }}" pathLength="1" points="{{ delimit $pts " " }}"/>
+  {{- $hot := add 2 (mod (div $s 23) 4) -}}
+  {{- range $k, $p := $pts }}
+  {{- $xy := split $p "," }}
+  <circle class="{{ if eq $k $hot }}ah-art-accent{{ else }}ah-node{{ end }}{{ $pop }}" cx="{{ index $xy 0 }}" cy="{{ index $xy 1 }}" r="{{ cond (eq $k $hot) 22 14 }}"/>
+  {{- end }}
+  {{- end }}
+</svg>

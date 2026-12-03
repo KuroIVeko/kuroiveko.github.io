@@ -1,0 +1,8 @@
+{{- /* 主页文章的元信息行：分类小标签 + 日期（草稿额外标注） */ -}}
+{{- with .page }}
+<div class="ah-meta">
+  {{- with $.cat }}<span class="ah-chip">{{ . }}</span>{{ end }}
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+  {{- if .Draft }}<em class="ah-draft">草稿</em>{{ end }}
+</div>
+{{- end -}}

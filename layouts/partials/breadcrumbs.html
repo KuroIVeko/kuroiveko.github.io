@@ -1,0 +1,9 @@
+{{- /* 覆盖主题的面包屑：首页 / 文章，名字取自导航栏 */ -}}
+{{- if (.Param "ShowBreadCrumbs") -}}
+<nav class="breadcrumbs ah-crumbs" aria-label="当前位置">
+  {{- range $i, $p := .Ancestors.Reverse }}
+  {{- if $i }}<span class="ah-crumbs-sep" aria-hidden="true">/</span>{{ end }}
+  <a href="{{ $p.RelPermalink }}">{{ partial "site/page-title.html" $p }}</a>
+  {{- end }}
+</nav>
+{{- end -}}

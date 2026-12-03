@@ -1,0 +1,32 @@
+{{- /*
+  覆盖主题的标签总览页：只改了标题区（中文名 + 面包屑 + 数量），其余与 hugo-PaperMod 的 terms.html 相同。
+*/ -}}
+{{- define "main" }}
+
+{{- if .Title }}
+<header class="page-header ah-page-header">
+    {{- partial "breadcrumbs.html" . }}
+    <h1>{{ partial "site/page-title.html" . }}</h1>
+    {{- if .Description }}
+    <div class="post-description">
+        {{ .Description }}
+    </div>
+    {{- end }}
+    <p class="ah-page-count">{{ len .Data.Terms }} 个{{ partial "site/page-title.html" . }}</p>
+</header>
+{{- end }}
+
+<ul class="terms-tags">
+    {{- $type := .Type }}
+    {{- range $key, $value := .Data.Terms.Alphabetical }}
+    {{- $name := .Name }}
+    {{- $count := .Count }}
+    {{- with site.GetPage (printf "/%s/%s" $type $name) }}
+    <li>
+        <a href="{{ .Permalink }}">{{ .Name }} <sup><strong><sup>{{ $count }}</sup></strong></sup> </a>
+    </li>
+    {{- end }}
+    {{- end }}
+</ul>
+
+{{- end }}{{/* end main */ -}}

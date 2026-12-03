@@ -1,0 +1,15 @@
+{{- /*
+  site/page-title.html：返回页面在界面上显示的名字（纯文本）。
+  Hugo 给没有 _index.md 的栏目自动起英文名（Posts / Tags），这里换成导航栏里对应的中文名；
+  有明确标题的页面（文章、时间轴、搜索）保持原样。
+*/ -}}
+{{- $title := .Title -}}
+{{- if in (slice "home" "section" "taxonomy") .Kind -}}
+  {{- range site.Menus.main -}}
+    {{- if eq (.URL | relLangURL) $.RelPermalink }}{{ $title = .Name }}{{ end -}}
+  {{- end -}}
+  {{- if eq $title .Title -}}
+    {{- with index (dict "posts" "文章" "tags" "标签" "categories" "分类") .Section }}{{ $title = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $title -}}

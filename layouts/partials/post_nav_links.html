@@ -1,0 +1,23 @@
+{{- /*
+  覆盖主题的上一篇 / 下一篇：两张并排的卡片。
+  按发布时间计算：左边「上一篇」是更早的一篇，右边「下一篇」是更新的一篇。
+*/ -}}
+{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- if and (gt (len $pages) 1) (in $pages . ) }}
+{{- $older := first 1 ((where $pages "Date" "lt" .Date).ByDate.Reverse) }}
+{{- $newer := first 1 (where $pages "Date" "gt" .Date).ByDate }}
+<nav class="paginav ah-paginav" aria-label="继续阅读">
+  {{- range $older }}
+  <a class="prev ah-paginav-card" href="{{ .RelPermalink }}">
+    <span class="ah-paginav-dir"><span aria-hidden="true">←</span> 上一篇</span>
+    <span class="ah-paginav-title">{{ .Title }}</span>
+  </a>
+  {{- end }}
+  {{- range $newer }}
+  <a class="next ah-paginav-card" href="{{ .RelPermalink }}">
+    <span class="ah-paginav-dir">下一篇 <span aria-hidden="true">→</span></span>
+    <span class="ah-paginav-title">{{ .Title }}</span>
+  </a>
+  {{- end }}
+</nav>
+{{- end }}

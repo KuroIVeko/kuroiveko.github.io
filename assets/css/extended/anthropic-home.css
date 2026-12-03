@@ -1,0 +1,471 @@
+/* ==========================================================================
+   主页 · 参照 anthropic.com 的编辑风版式（只作用于 layouts/index.html）
+   色板、封面、按钮、页脚等全站共用的部分在 anthropic-site.css
+   ========================================================================== */
+
+/* 主页放宽到与顶部导航同宽；正文页仍保持 720px 阅读栏 */
+.main:has(.ah-home) {
+    max-width: calc(var(--nav-width) + var(--gap) * 2);
+}
+
+.ah-home {
+    font-family: var(--font-sans);
+    color: var(--primary);
+}
+
+.ah-home a {
+    color: inherit;
+}
+
+/* ---------- 入场动画（克制，一次性） ---------- */
+@keyframes ahRise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+.ah-hero,
+.ah-latest,
+.ah-index {
+    animation: ahRise 0.8s var(--ah-ease) both;
+}
+
+.ah-latest { animation-delay: 0.08s; }
+.ah-index { animation-delay: 0.16s; }
+
+/* ==========================================================================
+   1. 首屏
+   ========================================================================== */
+.ah-hero {
+    padding: clamp(36px, 6.5vw, 84px) 0 clamp(44px, 6.5vw, 80px);
+}
+
+.ah-hero-text {
+    margin: 0;
+    max-width: 23em;
+    font-size: clamp(1.7rem, 1.05rem + 2.55vw, 2.85rem);
+    line-height: 1.36;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--primary);
+    text-wrap: pretty;
+}
+
+.ah-hero-lead {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.ah-hero-body {
+    font-family: var(--font-serif);
+    font-weight: 400;
+}
+
+.ah-hero-body a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: var(--ah-line-strong);
+}
+
+/* ==========================================================================
+   分区标题行 / 标题链接
+   ========================================================================== */
+.ah-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--ah-line);
+    font-size: 0.8125rem;
+}
+
+.ah-label {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 600;
+}
+
+.ah-label-aside {
+    color: var(--secondary);
+}
+
+.ah-feat-title a,
+.ah-item-title a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.25s ease;
+}
+
+.ah-feat-title a:hover,
+.ah-item-title a:hover {
+    text-decoration-color: currentColor;
+}
+
+/* ==========================================================================
+   2. 最新文章：杂志式三栏
+   ========================================================================== */
+.ah-mag {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: "left feat right";
+    gap: 0 32px;
+    align-items: start;
+}
+
+.ah-mag-feat { grid-area: feat; }
+.ah-mag-left { grid-area: left; }
+.ah-mag-right { grid-area: right; }
+
+.ah-mag-side .ah-item + .ah-item {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--ah-line);
+}
+
+.ah-art-frame {
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--entry);
+    isolation: isolate;
+}
+
+.ah-art-frame--feat {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 20px;
+}
+
+.ah-art-frame--item {
+    aspect-ratio: 4 / 3;
+    margin-bottom: 14px;
+}
+
+.ah-art-frame .ah-art {
+    transition: transform 0.9s var(--ah-ease);
+}
+
+.ah-art-frame:hover .ah-art,
+.ah-mag-feat:has(.ah-feat-title a:hover) .ah-art,
+.ah-item:has(.ah-item-title a:hover) .ah-art {
+    transform: scale(1.03);
+}
+
+.ah-feat-title {
+    margin: 0 0 12px;
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 1.05rem + 1.1vw, 1.95rem);
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+.ah-feat-summary {
+    margin: 0 0 20px;
+    max-width: 36em;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--secondary);
+}
+
+.ah-item-title {
+    margin: 0 0 8px;
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+}
+
+.ah-item-summary {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.875rem;
+    line-height: 1.72;
+    color: var(--secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   3. 全部文章
+   ========================================================================== */
+.ah-index {
+    margin-top: clamp(72px, 10vw, 120px);
+}
+
+.ah-index-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    margin-bottom: 28px;
+}
+
+.ah-index-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
+.ah-filter {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    background: var(--entry);
+    scrollbar-width: none;
+}
+
+.ah-filter::-webkit-scrollbar {
+    display: none;
+}
+
+.ah-filter-btn {
+    flex: none;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--secondary) !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ah-filter-btn:hover {
+    color: var(--primary) !important;
+}
+
+.ah-filter-btn[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--theme) !important;
+}
+
+.ah-index-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--ah-line);
+}
+
+.ah-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--secondary);
+}
+
+.ah-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(260px, 55%);
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--entry);
+    color: var(--secondary);
+    cursor: text;
+}
+
+.ah-search[hidden] {
+    display: none;
+}
+
+.ah-search svg {
+    flex: none;
+}
+
+.ah-search input {
+    width: 100%;
+    min-width: 0;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    color: var(--primary);
+    background: transparent;
+    border: 0;
+    outline: 0;
+}
+
+.ah-search input::placeholder {
+    color: var(--secondary);
+    opacity: 0.8;
+}
+
+.ah-search:focus-within {
+    box-shadow: 0 0 0 1px var(--ah-line-strong);
+}
+
+.ah-tr {
+    display: grid;
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 2fr) 6.5rem 6.5rem;
+    gap: 24px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--ah-line);
+    font-size: 0.875rem;
+}
+
+.ah-tr[hidden] {
+    display: none;
+}
+
+.ah-thead {
+    padding: 18px 0 10px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--secondary);
+}
+
+.ah-td-title {
+    font-family: var(--font-serif);
+    font-size: 0.975rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.25s ease;
+}
+
+a.ah-tr:hover .ah-td-title {
+    text-decoration-color: currentColor;
+}
+
+.ah-td-desc {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--secondary);
+}
+
+.ah-td-cat,
+.ah-td-date {
+    color: var(--secondary);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+a.ah-tr:hover .ah-td-cat,
+a.ah-tr:hover .ah-td-date {
+    color: var(--primary);
+}
+
+.ah-empty {
+    padding: 36px 0;
+    margin: 0;
+    text-align: center;
+    color: var(--secondary);
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--ah-line);
+}
+
+.ah-index-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+}
+
+/* ==========================================================================
+   响应式
+   ========================================================================== */
+@media (max-width: 960px) {
+    .ah-mag {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "feat feat"
+            "left right";
+        gap: 40px 28px;
+    }
+
+    .ah-tr {
+        grid-template-columns: minmax(0, 1fr) 6rem 6rem;
+    }
+
+    .ah-td-desc,
+    .ah-thead span:nth-child(2) {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .ah-mag {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "feat"
+            "left"
+            "right";
+        gap: 36px;
+    }
+
+    .ah-art-frame--feat {
+        aspect-ratio: 4 / 3;
+    }
+
+    .ah-art-frame--item {
+        aspect-ratio: 2 / 1;
+    }
+
+    .ah-mag-right {
+        padding-top: 22px;
+        border-top: 1px solid var(--ah-line);
+    }
+
+    .ah-index-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ah-search {
+        width: auto;
+        flex: 1;
+        max-width: 240px;
+    }
+
+    .ah-thead {
+        display: none;
+    }
+
+    .ah-tr {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "title title"
+            "cat date";
+        gap: 4px 16px;
+    }
+
+    .ah-td-title { grid-area: title; }
+    .ah-td-cat { grid-area: cat; font-size: 0.75rem; }
+    .ah-td-date { grid-area: date; font-size: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ah-hero,
+    .ah-latest,
+    .ah-index {
+        animation: none;
+    }
+
+    .ah-art-frame .ah-art {
+        transition: none;
+    }
+}

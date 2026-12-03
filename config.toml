@@ -1,5 +1,7 @@
 baseURL = 'https://blog.suyuri.com'
 languageCode = 'zh-cn'
+# 界面文字（面包屑、目录、日期、阅读时间等）使用中文；单语言站点，不影响任何 URL
+defaultContentLanguage = 'zh'
 title = "Yune's blog"
 theme = "hugo-PaperMod"
 
@@ -20,7 +22,7 @@ timeZone = "Asia/Shanghai"
     env = "production"
     description = "Sumi Yune 的技术折腾笔记"
     author = "Sumi Yune"
-    
+
     # 默认主题模式 (auto/dark/light)
     defaultTheme = "auto"
     # 禁用主题切换按钮 (false = 显示切换开关)
@@ -37,7 +39,7 @@ timeZone = "Asia/Shanghai"
     # 显示分享按钮 (微信、微博、推特等)
     ShowShareButtons = true
     # 文章列表页是否显示全文封面 (false = 仅在列表左侧显示缩略图，或者不显示)
-    cover.hidden = true 
+    cover.hidden = true
 
     # --- 文章元数据 (显示在标题下) ---
     # 显示字数统计
@@ -47,12 +49,13 @@ timeZone = "Asia/Shanghai"
     # 显示最后修改时间 (需要 git 信息支持)
     ShowPostNavLinks = true
 
-    # --- 个人主页模式 (Profile Mode) ---
+    # --- 主页首屏文案（由 layouts/index.html 读取）---
     [params.homeInfoParams]
+        # 首屏大字的第一句，粗体无衬线
         Title = "陌生人，祝你早安，午安，晚安。"
-        # 注意：下面的 Content 已被 layouts/partials/home_info.html 覆盖，改本行不会生效。
-        # 首页彩蛋文案与链接请直接修改那个模板文件。
-        Content = "[無機質世界に彩を](https://163cn.tv/bgevOlVs)"
+        # 紧跟在第一句后面的衬线体介绍，支持 Markdown
+        # 页脚「無機質世界に彩を」的彩蛋文案与链接写在 layouts/partials/footer.html 里
+        Content = "这里是我的折腾笔记，也记下生活里一些零碎的念头。"
 
     # --- 社交链接 (显示在头像下方) ---
     [[params.socialIcons]]
@@ -66,9 +69,9 @@ timeZone = "Asia/Shanghai"
     # 如果你不想用，就把这段注释掉
     [params.assets]
         disableHLJS = false # 开启代码高亮
-    
+
     # [params.comments]
-    #    provider = "giscus" 
+    #    provider = "giscus"
     #    giscusConfig = { repo = "...", repoId = "...", category = "...", categoryId = "..." }
 
 # --- 顶部导航栏配置 ---
@@ -102,6 +105,12 @@ timeZone = "Asia/Shanghai"
         name = "搜索"
         url = "/search/"
         weight = 50
+
+# --- Markdown 渲染设置 ---
+[markup]
+    [markup.goldmark]
+        [markup.goldmark.renderer]
+            unsafe = true # 允许在 Markdown 中直接嵌入原始 HTML
 
 # --- 链接结构优化 (可选) ---
 # 让文章链接变成 https://xxx/posts/2024/my-post/ 的格式，更利于 SEO
