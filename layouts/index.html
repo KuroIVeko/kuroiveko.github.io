@@ -44,7 +44,7 @@
       {{- with $feat }}
       {{- $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
       <article class="ah-mag-feat">
-        <a class="ah-art-frame ah-art-frame--feat" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+        <a class="ah-art-frame ah-art-frame--feat" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true" style="view-transition-name: {{ partial "site/vt-name.html" . }}">
           {{- partial "site/cover.html" (dict "seed" .Title "cat" $cat "class" "ah-art--lg" "animate" true) }}
         </a>
         {{- partial "site/meta.html" (dict "page" . "cat" $cat) }}
@@ -59,7 +59,7 @@
         {{- range . }}
         {{- $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
         <article class="ah-item">
-          <a class="ah-art-frame ah-art-frame--item" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+          <a class="ah-art-frame ah-art-frame--item" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true" style="view-transition-name: {{ partial "site/vt-name.html" . }}">
             {{- partial "site/cover.html" (dict "seed" .Title "cat" $cat "class" "ah-art--sm") }}
           </a>
           {{- partial "site/meta.html" (dict "page" . "cat" $cat) }}

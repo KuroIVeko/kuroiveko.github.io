@@ -1,0 +1,85 @@
+/* ==========================================================================
+   页面切换动画：跨页面 View Transitions
+   支持：Chrome / Edge 126+、Safari 18.2+；其他浏览器照常硬切换，没有副作用
+   系统开启「减少动态效果」时整体关闭
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+/* ---------- 顶栏：单独成组且不做位移，切页时稳稳待在原处 ---------- */
+.header {
+    view-transition-name: ah-header;
+}
+
+::view-transition-group(ah-header) {
+    animation: none;
+}
+
+/* ---------- 整页：旧页快速淡出，新页淡入并轻轻上浮 ---------- */
+@keyframes ah-vt-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes ah-vt-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+::view-transition-old(root) {
+    animation: ah-vt-out 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: ah-vt-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+/* ---------- 封面：主页卡片上的封面变形成文章页顶部的大封面，返回时反向 ---------- */
+.ah-art-frame,
+.ah-post-cover {
+    view-transition-class: ah-cover;
+}
+
+::view-transition-group(*.ah-cover) {
+    overflow: hidden;
+    border-radius: 6px;
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 两边比例不同（4:3 / 16:10 / 2:1），按「裁切铺满」对齐，图案本身是同一幅，过渡看起来连贯 */
+::view-transition-old(*.ah-cover),
+::view-transition-new(*.ah-cover) {
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 只在一边出现的封面（比如从上一篇跳到下一篇）跟随整页一起淡入淡出 */
+::view-transition-old(*.ah-cover):only-child {
+    animation: ah-vt-out 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(*.ah-cover):only-child {
+    animation: ah-vt-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+/* ---------- 通过过渡进入页面时 ---------- */
+/* 整块上浮的入场动画跳过：过渡本身已经做了淡入上浮，叠在一起会晃 */
+.ah-vt .ah-hero,
+.ah-vt .ah-latest,
+.ah-vt .ah-index {
+    animation: none;
+}
+
+/* 封面里的描线 / 浮现动画：过渡期间停在起点，封面落定后（脚本去掉 ah-vt-pending）再播放 */
+.ah-vt-pending .ah-art .ah-draw,
+.ah-vt-pending .ah-art .ah-pop {
+    animation-play-state: paused;
+}

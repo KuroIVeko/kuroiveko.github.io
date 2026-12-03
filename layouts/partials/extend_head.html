@@ -3,3 +3,25 @@
 <link rel="preconnect" href="https://fonts.loli.net">
 <link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+
+{{- /*
+  页面切换动画（跨页面 View Transitions，样式见 anthropic-transitions.css）：
+  1. 通过过渡进入页面时给 <html> 加 ah-vt（跳过整块上浮的入场动画）和 ah-vt-pending
+     （封面里的描线动画先停在起点），过渡结束后去掉 ah-vt-pending，让描线在封面落定后再播放
+  2. 文章页等封面解析出来再首次渲染，保证封面变形能接上
+  3. 鼠标悬停在站内链接上时预取目标页，切换更跟手（仅 Chromium 系浏览器支持，其他浏览器忽略）
+*/ -}}
+<script>
+  addEventListener('pagereveal', (e) => {
+    if (!e.viewTransition) return;
+    const root = document.documentElement;
+    root.classList.add('ah-vt', 'ah-vt-pending');
+    e.viewTransition.finished.finally(() => root.classList.remove('ah-vt-pending'));
+  });
+</script>
+{{- if and (eq .Kind "page") (not (in (slice "archives" "search") .Layout)) (not (.Param "cover.image")) (not (.Param "hideCoverArt")) }}
+<link rel="expect" href="#ah-post-cover" blocking="render">
+{{- end }}
+<script type="speculationrules">
+  {"prefetch": [{"where": {"href_matches": "/*"}, "eagerness": "moderate"}]}
+</script>
