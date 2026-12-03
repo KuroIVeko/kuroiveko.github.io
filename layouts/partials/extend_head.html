@@ -5,19 +5,50 @@
 <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 
 {{- /*
-  页面切换动画（跨页面 View Transitions，样式见 anthropic-transitions.css）：
+  页面切换动画（跨页面 View Transitions，样式见 anthropic-transitions.css）与封面描线动画的调度：
   1. 通过过渡进入页面时给 <html> 加 ah-vt（跳过整块上浮的入场动画）和 ah-vt-pending
      （封面里的描线动画先停在起点），过渡结束后去掉 ah-vt-pending，让描线在封面落定后再播放
-  2. 文章页等封面解析出来再首次渲染，保证封面变形能接上
-  3. 鼠标悬停在站内链接上时预取目标页，切换更跟手（仅 Chromium 系浏览器支持，其他浏览器忽略）
+  2. 动画给滚动让路：描线和封面变形都要主线程逐帧重绘，边滚边播会和滚动抢帧，显得卡顿
+     - 过渡进行中一旦滚动（滚轮 / 触摸 / 按键），直接跳到过渡终态
+     - 描线播放中滚动时先暂停（<html> 加 ah-scrolling），停下约 0.15 秒后从原处接着画；
+       页面上的描线全部播完后就撤掉这个滚动监听，之后滚动零开销
+  3. 文章页等封面解析出来再首次渲染，保证封面变形能接上
+  4. 鼠标悬停在站内链接上时预取目标页，切换更跟手（仅 Chromium 系浏览器支持，其他浏览器忽略）
 */ -}}
 <script>
-  addEventListener('pagereveal', (e) => {
-    if (!e.viewTransition) return;
+  (() => {
     const root = document.documentElement;
-    root.classList.add('ah-vt', 'ah-vt-pending');
-    e.viewTransition.finished.finally(() => root.classList.remove('ah-vt-pending'));
-  });
+
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition;
+      if (!vt) return;
+      root.classList.add('ah-vt', 'ah-vt-pending');
+      const ac = new AbortController();
+      const skip = () => vt.skipTransition();
+      for (const type of ['wheel', 'touchmove', 'keydown']) {
+        addEventListener(type, skip, { passive: true, signal: ac.signal });
+      }
+      vt.finished.finally(() => {
+        ac.abort();
+        root.classList.remove('ah-vt-pending');
+      });
+    });
+
+    const drawing = () => document.getAnimations().some(
+      (a) => a.playState !== 'finished' && a.effect?.target?.closest?.('.ah-art')
+    );
+    let timer = 0;
+    const onScroll = () => {
+      if (timer) clearTimeout(timer);
+      else if (drawing()) root.classList.add('ah-scrolling');
+      else return removeEventListener('scroll', onScroll);
+      timer = setTimeout(() => {
+        timer = 0;
+        root.classList.remove('ah-scrolling');
+      }, 150);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+  })();
 </script>
 {{- if and (eq .Kind "page") (not (in (slice "archives" "search") .Layout)) (not (.Param "cover.image")) (not (.Param "hideCoverArt")) }}
 <link rel="expect" href="#ah-post-cover" blocking="render">
