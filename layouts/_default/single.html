@@ -69,7 +69,7 @@
   {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
   {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
   {{- else if not (.Param "hideCoverArt") }}
-  <figure class="ah-post-cover" id="ah-post-cover" aria-hidden="true" style="view-transition-name: {{ partial "site/vt-name.html" . }}">
+  <figure class="ah-post-cover" aria-hidden="true">
     {{- partial "site/cover.html" (dict "seed" .Title "cat" $cat "class" "ah-art--lg" "animate" true) }}
   </figure>
   {{- end }}

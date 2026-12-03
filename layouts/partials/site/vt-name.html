@@ -1,5 +1,0 @@
-{{- /*
-  site/vt-name.html：返回某篇文章封面的 view-transition-name。
-  主页卡片和文章页用同一个名字，浏览器就会把两张封面当成「同一个元素」做变形过渡。
-*/ -}}
-{{- return printf "ah-cover-%d" (hash.FNV32a .RelPermalink) -}}
