@@ -704,47 +704,6 @@
     text-wrap: pretty;
 }
 
-.ah-share {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding-top: 20px;
-    border-top: 1px solid var(--ah-line);
-}
-
-.ah-share-label {
-    flex: none;
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: var(--secondary);
-}
-
-.ah-share .share-buttons {
-    justify-content: flex-start;
-    gap: 14px;
-    margin: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-}
-
-.ah-share .share-buttons a {
-    margin: 0 !important;
-    color: var(--secondary);
-    transition: color 0.2s ease;
-}
-
-.ah-share .share-buttons a:hover {
-    color: var(--primary);
-}
-
-.ah-share .share-buttons svg {
-    width: 20px;
-    height: 20px;
-}
-
 /* ==========================================================================
    页脚深色区（partials/footer.html，全站共用）
    ========================================================================== */

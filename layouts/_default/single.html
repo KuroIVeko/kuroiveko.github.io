@@ -90,12 +90,6 @@
     {{- if (.Param "ShowPostNavLinks") }}
     {{- partial "post_nav_links.html" . }}
     {{- end }}
-    {{- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}
-    <div class="ah-share">
-      <span class="ah-share-label">分享</span>
-      {{- partial "share_icons.html" . -}}
-    </div>
-    {{- end }}
   </footer>
 
   {{- if (.Param "comments") }}
